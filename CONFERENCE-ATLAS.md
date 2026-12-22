@@ -1,8 +1,8 @@
 # Conference atlases: one format for all
 
 Each conference has its own atlas in its own public repository
-(for example [IWLS](https://github.com/ZeboZebo702/IWLS_ATLAS) and
-[IWSBP](https://github.com/ZeboZebo702/IWSBP_Atlas)).
+(for example [IWLS](https://github.com/ATLAS-science/IWLS_ATLAS) and
+[IWSBP](https://github.com/ATLAS-science/IWSBP_Atlas)).
 All of them use **the same tools and the same web page**; only the data differ.
 This file describes what is shared, so that a combined atlas can follow one person
 across all conferences.
@@ -18,7 +18,7 @@ across all conferences.
 | `data/workshops.yaml`, `data/programs/*.txt`, `data/people.yaml` | no: the data |
 
 An atlas may keep its own build scripts when its data need them, as long as it uses the same page
-and writes the same exchange file. Example: the [ARITH atlas](https://github.com/ZeboZebo702/ARITH_Atlas)
+and writes the same exchange file. Example: the [ARITH atlas](https://github.com/ATLAS-science/ARITH_Atlas)
 reads the dblp tables of contents and tells people apart by their dblp person id, so it is built by
 `tools/build_arith.py`.
 

@@ -3,8 +3,8 @@ id: arith
 short: ARITH
 name: IEEE Symposium on Computer Arithmetic
 edition_word: symposium
-repo: https://github.com/ZeboZebo702/ARITH_Atlas
-site: https://zebozebo702.github.io/ARITH_Atlas/
+repo: https://github.com/ATLAS-science/ARITH_Atlas
+site: https://atlas-science.github.io/ARITH_Atlas/
 intro: >-
   Every circle is a person who published a paper at the IEEE Symposium on Computer Arithmetic (ARITH),
   gave a talk there or chaired a session, from the first symposium in 1969 to today. A line joins two

@@ -1,6 +1,6 @@
 # ARITH authors atlas
 
-**Open the atlas: https://zebozebo702.github.io/ARITH_Atlas/**
+**Open the atlas: https://atlas-science.github.io/ARITH_Atlas/**
 
 A map of the people of the IEEE Symposium on Computer Arithmetic (ARITH),
 from the first symposium in 1969 to today.
