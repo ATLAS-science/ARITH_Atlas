@@ -10,10 +10,11 @@ Output: docs/atlas.js        data for the viewer (window.ATLAS = {...}), the sha
         data/name-review.md  look-alike names that a human should check (a working list: kept out of git)
 
 Papers and talks: most items are papers of the proceedings. Since about 2017
-the programmes also have keynotes, invited talks, talks about journal papers,
-panels and demos that are not in the proceedings (data/raw/program-*.json).
-They are kept, marked with their kind, but all numbers about papers, co-author
-links and groups use the proceedings papers only. A panel never makes
+the programmes also have journal papers presented at the symposium, demos,
+keynotes, invited talks and panels that are not in the proceedings
+(data/raw/program-*.json). They are kept, marked with their kind, and counted
+apart from the papers. Journal papers and demos have authors, so they make
+co-author links and groups like a paper; talks do not. A panel never makes
 co-authors: sitting on one stage is not writing together. The programmes also
 name the chair of every session (kind "session"): kept as a role, no link.
 
@@ -35,8 +36,10 @@ import random
 import re
 import sys
 
-from arith_lib import (CONFIDENCE, DATA, ROLE_KINDS, ROOT, TALK_KINDS, display_name, fold, load_raw, load_yaml,
+from arith_lib import (CONFIDENCE, DATA, ROLE_KINDS, ROOT, TALK_KINDS, WORK_KINDS, display_name, fold, load_raw, load_yaml,
                        name_parts, paper_id, title_key, person_key, raw_files, symposia, write_json)
+
+OTHER_WORK = tuple(k for k in WORK_KINDS if k != "paper")      # journal, demo
 
 
 class Union:
@@ -306,10 +309,10 @@ def main():
             if inf.get("note"):
                 p["notes"].append(inf["note"])
 
-    papers_of = collections.defaultdict(list)    # proceedings papers of a person
+    papers_of = collections.defaultdict(list)    # papers, journal papers and demos of a person
     talks_of = collections.defaultdict(list)     # programme talks and chaired sessions of a person
     coauthors = collections.defaultdict(set)
-    edges = collections.Counter()                # co-authors of proceedings papers
+    edges = collections.Counter()                # co-authors of papers, journal papers and demos
     talk_edges = collections.Counter()           # co-speakers of a talk (not a panel)
     for p in papers:
         uniq = list(dict.fromkeys(p["authors"]))
@@ -334,7 +337,7 @@ def main():
     conf = {pid: ("high" if pid.startswith("dblp:") else "medium") for pid in people}
     why = {pid: ("dblp profile" if pid.startswith("dblp:") else
                  "name only, no dblp profile" if papers_of[pid] else
-                 "speaker or session chair in an ARITH programme, no paper in the proceedings; known by name only")
+                 "speaker or session chair in an ARITH programme, no paper there; known by name only")
            for pid in people}
     for x in pairs:
         for k in ("a", "b"):
@@ -352,7 +355,7 @@ def main():
     for pid, p in people.items():
         p["confidence"], p["why"] = conf[pid], why[pid]
 
-    # components = groups of authors linked by co-authorship chains (proceedings papers only;
+    # components = groups of authors linked by co-authorship chains (papers, journal papers, demos;
     # a speaker without a paper is in no group: group -1)
     uf = Union()
     for pid in people:
@@ -368,17 +371,15 @@ def main():
     pos = layout(people, edges + talk_edges, old, recompute)
     write_json(DATA / "layout.json", dict(sorted(pos.items())), compact=False)
 
-    order = sorted(people, key=lambda i: (-len(papers_of[i]), -len(talks_of[i]), people[i]["name"]))
+    printed = {i: sum(1 for p in papers_of[i] if p["kind"] == "paper") for i in people}   # papers of the proceedings only
+    order = sorted(people, key=lambda i: (-printed[i], printed[i] - len(papers_of[i]) - len(talks_of[i]),
+                                          people[i]["name"]))
     idx = {pid: i for i, pid in enumerate(order)}
     sym_by_n = {s["n"]: s for s in syms}
     paper_list = sorted(papers, key=lambda p: (p["year"], p["pages"].zfill(9) if p["pages"] else "", p["title"]))
     pidx = {p["id"]: i for i, p in enumerate(paper_list)}
 
-    # The shared page and the shared format know the kinds paper, keynote, invited, talk, panel and
-    # session. ARITH also has talks about journal papers and demos: they are shown as "talk", with a note.
     cfg = load_yaml(DATA / "atlas.yaml", {})
-    shared_kind = {"journal": "talk", "demo": "talk"}
-    note = {"journal": "talk about a journal paper", "demo": "demo"}
 
     def web(n):   # the page of a symposium: its programme if we read one, otherwise the table of contents
         src = sources.get(n, [])
@@ -391,11 +392,13 @@ def main():
                  **{k: cfg[k] for k in ("contact_code",) if cfg.get(k)}},   # e-mail for suggestions and corrections
         "workshops": [{"n": s["n"], "year": s["year"], "place": s["place"], "dates": s["dates"], "web": web(s["n"]),
                        "has": bool(sources.get(s["n"])),
-                       "papers": sum(1 for p in papers if p["n"] == s["n"] and p["kind"] not in TALK_KINDS + ROLE_KINDS),
-                       "talks": sum(1 for p in papers if p["n"] == s["n"] and p["kind"] in TALK_KINDS)} for s in syms],
+                       "papers": sum(1 for p in papers if p["n"] == s["n"] and p["kind"] == "paper"),
+                       "talks": sum(1 for p in papers if p["n"] == s["n"] and p["kind"] in TALK_KINDS),
+                       **{k: m for k in OTHER_WORK
+                          if (m := sum(1 for p in papers if p["n"] == s["n"] and p["kind"] == k))}} for s in syms],
         "papers": [{"n": p["n"], "y": p["year"], "t": p["title"],
                     "u": f"https://doi.org/{p['doi']}" if p["doi"] else (p["url"] or web(p["n"])),
-                    "k": shared_kind.get(p["kind"], p["kind"]), "s": note.get(p["kind"], ""),
+                    "k": p["kind"], "s": "",
                     "a": [idx[a] for a in dict.fromkeys(p["authors"])],
                     **({"r": [[idx[a], r] for a, r in p["roles"].items()]} if p.get("roles") else {})}
                    for p in paper_list],
@@ -419,8 +422,8 @@ def main():
     for p in paper_list:
         count[p["n"]] += 1
         items.append({"id": f"arith{p['year']}:{count[p['n']] - 1:03d}", "edition": p["n"], "year": p["year"],
-                      "kind": shared_kind.get(p["kind"], p["kind"]), "title": p["title"],
-                      "session": note.get(p["kind"], ""),
+                      "kind": p["kind"], "title": p["title"],
+                      "session": "",
                       "people": [{"id": a, "as_printed": people[a]["name"],
                                   **({"role": p["roles"][a]} if a in p.get("roles", {}) else {})}
                                  for a in dict.fromkeys(p["authors"])]})
@@ -439,12 +442,13 @@ def main():
 
     with open(DATA / "authors.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["person_id", "name", "other_spellings", "arith_papers", "arith_talks", "sessions_chaired",
+        w.writerow(["person_id", "name", "other_spellings", "arith_papers", "journal_papers", "demonstrations", "arith_talks", "sessions_chaired",
                     "first_year", "last_year",
                     "symposia", "coauthors", "group_rank", "confidence", "why", "dblp", "orcid"])
         for pid in order:
             pl = papers_of[pid] + talks_of[pid]
-            w.writerow([pid, people[pid]["name"], "; ".join(people[pid]["aliases"]), len(papers_of[pid]),
+            w.writerow([pid, people[pid]["name"], "; ".join(people[pid]["aliases"]), printed[pid],
+                        *(sum(1 for q in papers_of[pid] if q["kind"] == k) for k in OTHER_WORK),
                         sum(1 for q in talks_of[pid] if q["kind"] in TALK_KINDS),
                         sum(1 for q in talks_of[pid] if q["kind"] in ROLE_KINDS),
                         min(p["year"] for p in pl), max(p["year"] for p in pl),
@@ -465,7 +469,8 @@ def main():
         "symposia_total": len(syms),
         "symposia_with_data": len(sources),
         "symposia_complete": sum(1 for n, s in sources.items() if any(x["complete"] for x in s)),
-        "papers": sum(1 for p in papers if p["kind"] not in TALK_KINDS + ROLE_KINDS),
+        "papers": sum(1 for p in papers if p["kind"] == "paper"),
+        **{k: sum(1 for p in papers if p["kind"] == k) for k in OTHER_WORK},
         "talks": sum(1 for p in papers if p["kind"] in TALK_KINDS),
         "talks_by_kind": {k: sum(1 for p in papers if p["kind"] == k) for k in TALK_KINDS},
         "sessions_with_chairs": sum(1 for p in papers if p["kind"] in ROLE_KINDS),
@@ -515,7 +520,7 @@ def main():
         lines.append(f"- **{sur}**: " + "; ".join(label(i) for i in ids))
     (DATA / "name-review.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"{stats['papers']} papers + {stats['talks']} talks, {stats['authors']} authors "
+    print(f"{stats['papers']} papers + {stats['journal']} journal + {stats['demo']} demo + {stats['talks']} talks, {stats['authors']} authors "
           f"+ {stats['speakers_without_paper']} speakers without a paper, {stats['coauthor_links']} co-author links, "
           f"{stats['groups']} groups (largest {stats['largest_group']}), "
           f"{stats['look_alike_pairs_open']} look-alike pairs to check -> docs/atlas.js, docs/exchange.json")

@@ -27,7 +27,7 @@ import collections
 import json
 import sys
 
-from arith_lib import DATA, RAW, ROLE_KINDS, TALK_KINDS, display_name, fold, load_yaml, name_parts, raw_files, write_json
+from arith_lib import DATA, RAW, KINDS, display_name, fold, load_yaml, name_parts, raw_files, write_json
 
 
 def kept_pid():
@@ -93,7 +93,7 @@ def main():
         if not line or line.startswith("#"):
             continue
         n, year, kind, title, names, link = [x.strip() for x in line.split("|")]
-        if kind not in TALK_KINDS + ROLE_KINDS:
+        if kind not in KINDS or kind in ("paper", "front"):
             raise SystemExit(f"unknown kind '{kind}' in: {line}")
         authors = []
         for name in [x.strip() for x in names.split(";") if x.strip()]:

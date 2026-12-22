@@ -71,8 +71,8 @@ The viewer can colour every circle by this confidence.
 ## Status (26 November 2026)
 
 - All 33 symposia, ARITH 1 (1969) to ARITH 33 (2026): 970 papers,
-  1270 people, 2250 co-author links, 265 separate groups. The largest
-  group holds 557 people.
+  1280 people, 2266 co-author links, 267 separate groups. The largest
+  group holds 561 people.
 - ARITH 2-33 come from the dblp tables of contents. ARITH 1 (Minneapolis,
   1969) has no proceedings of its own: its 11 papers were printed in IEEE
   Transactions on Computers, August 1970; the list comes from acsel-lab,
@@ -86,19 +86,18 @@ The viewer can colour every circle by this confidence.
   "Ping Tak" + "Peter Tang" is one person). 18 people whose papers fall
   into far-apart groups are still marked "check" (most look like long
   careers).
-- Talks outside the proceedings (added 26 November 2026). Since 2017 the
+- Work and talks outside the proceedings (added 26 November 2026). Since 2017 the
   programme of ARITH has more than the papers of the proceedings: keynotes,
-  invited talks, talks about journal papers, panels and demos. Example:
+  invited talks, journal papers, panels and demos. Example:
   at ARITH 33 in Fulda the programme has 25 talks of papers (23 papers of
-  the proceedings + 2 talks of journal papers), plus 2 keynotes and 9
-  demos. The atlas now keeps 36 such talks from the programmes of
-  2017-2026 (14 keynotes, 7 invited talks, 2 journal talks, 4 panels,
-  9 demos) in `data/raw/program-*.json`. They are counted apart: the
-  numbers above (970 papers, 2250 links, 265 groups) are proceedings
-  only. 29 speakers have no paper in the proceedings (for example Bill
-  Dally, Norman Jouppi). In the viewer a talk has a label (keynote,
-  panel...), a joint talk is a dashed line, a panel gives no line, and the
-  box "talks outside the proceedings" turns them all off. Not done yet:
+  the proceedings + 2 journal papers), plus 2 keynotes and 9
+  demos. The atlas now keeps 36 such items from the programmes of
+  2017-2026 (14 keynotes, 7 invited talks, 2 journal papers, 4 panels,
+  9 demos) in `data/raw/program-*.json`. Every kind is counted
+  apart, so none of them changes the number of papers (970). Journal papers
+  and demos have authors, so they make lines between co-authors like a paper;
+  keynotes, invited talks and panels do not. The list "Show" of the page
+  chooses which kinds are shown. Not done yet:
   the programme of 2019 was not found; programmes before 2017 are not
   read; ARITH 2020 had no extra talks.
 - Roles (added 26 November 2026). The programmes also name who led what:
@@ -117,8 +116,7 @@ The viewer can colour every circle by this confidence.
 - Own repository (2 December 2026). The atlas moved to this public
   repository and now uses the page of all conference atlases
   (`docs/index.html`, the same file as in IWSBP, IWLS and the combined
-  atlas). Talks about journal papers and demos are shown there as "talk",
-  with a note. Every build also writes `docs/exchange.json`, the shared
+  atlas). Every build also writes `docs/exchange.json`, the shared
   format described in [`CONFERENCE-ATLAS.md`](CONFERENCE-ATLAS.md). The
   data and the way people are told apart (dblp person ids) did not change,
   so this atlas keeps its own build scripts (`tools/build_arith.py`).

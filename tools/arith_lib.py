@@ -24,13 +24,18 @@ SUFFIX = re.compile(r"\s+\d{4}$")          # dblp homonym number, "Wei Wang 0001
 CONFIDENCE = ("high", "medium", "low")
 # Kinds of items in a raw file. "paper" (the default) is a paper of the
 # proceedings; "front" is front matter (preface, committees), skipped.
-# The others are talks of the printed programme that are NOT in the
-# proceedings: they count separately and never change the paper numbers.
-TALK_KINDS = ("keynote", "invited", "journal", "panel", "demo")
+# "journal" (a journal paper presented at the symposium) and "demo" (a
+# demonstration) come from the printed programme, not from the proceedings.
+# They are work with authors, so they make co-author links like a paper, but
+# each kind is counted apart and never changes the number of papers.
+WORK_KINDS = ("paper", "journal", "demo")
+# Talks of the printed programme that are not in the proceedings: they count
+# separately and never change the paper numbers, links or groups.
+TALK_KINDS = ("keynote", "invited", "panel")
 # "session": a session of the programme with its chair(s). Not a talk: it only
 # records who chaired it. Counted apart from papers and talks, never a link.
 ROLE_KINDS = ("session",)
-KINDS = ("paper", "front") + TALK_KINDS + ROLE_KINDS
+KINDS = WORK_KINDS + ("front",) + TALK_KINDS + ROLE_KINDS
 
 
 def load_yaml(path, default):
